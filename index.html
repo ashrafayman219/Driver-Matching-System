@@ -10,102 +10,263 @@
     <div class="container">
         <header class="header">
             <h1>Driver Matching System</h1>
-            <p>Find the nearest available driver for your ride</p>
+            <div class="view-toggle">
+                <button id="passengerViewBtn" class="toggle-btn active">Passenger View</button>
+                <button id="driverViewBtn" class="toggle-btn">Driver View</button>
+            </div>
         </header>
 
-        <main class="main-content">
-            <!-- Passenger Request Form -->
-            <div class="card passenger-form">
-                <h2>Passenger Request</h2>
-                
-                <div class="form-group">
-                    <label for="pickupAddress">Pickup Address</label>
-                    <div class="address-input-container">
+        <!-- Passenger View -->
+        <div id="passengerView" class="view-container">
+            <main class="main-content">
+                <!-- Passenger Request Form -->
+                <div class="card passenger-form">
+                    <h2>Book Your Ride</h2>
+                    
+                    <div class="form-group">
+                        <label for="passengerNickname">Your Name</label>
                         <input 
                             type="text" 
-                            id="pickupAddress" 
-                            placeholder="Enter pickup address..."
-                            autocomplete="off"
+                            id="passengerNickname" 
+                            placeholder="Enter your name..."
+                            required
                         >
-                        <div id="addressSuggestions" class="suggestions-dropdown"></div>
                     </div>
-                </div>
 
-                <div class="form-group">
-                    <label for="requestTime">Request Time</label>
-                    <select id="requestTime">
-                        <option value="immediate">Immediate</option>
-                        <option value="scheduled">Scheduled (30 min)</option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="pickupAddress">Pickup Address</label>
+                        <div class="address-input-container">
+                            <input 
+                                type="text" 
+                                id="pickupAddress" 
+                                placeholder="Enter pickup address..."
+                                autocomplete="off"
+                                required
+                            >
+                            <div id="pickupSuggestions" class="suggestions-dropdown"></div>
+                        </div>
+                    </div>
 
-                <div class="form-group">
-                    <label for="vehicleType">Vehicle Type</label>
-                    <select id="vehicleType">
-                        <option value="any">Any</option>
-                        <option value="Standard">Standard</option>
-                        <option value="Comfort">Comfort</option>
-                        <option value="XL">XL</option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="dropoffAddress">Drop-off Address</label>
+                        <div class="address-input-container">
+                            <input 
+                                type="text" 
+                                id="dropoffAddress" 
+                                placeholder="Enter drop-off address..."
+                                autocomplete="off"
+                                required
+                            >
+                            <div id="dropoffSuggestions" class="suggestions-dropdown"></div>
+                        </div>
+                    </div>
 
-                <button id="findDriverBtn" class="btn btn-primary">
-                    <span class="btn-text">Find Driver</span>
-                    <span class="btn-loader"></span>
-                </button>
-            </div>
-
-            <!-- Driver List -->
-            <div class="card drivers-section">
-                <h2>Available Drivers</h2>
-                <div class="drivers-controls">
-                    <button id="refreshDriversBtn" class="btn btn-secondary">Refresh Locations</button>
-                    <div class="filter-controls">
-                        <label for="statusFilter">Filter by Status:</label>
-                        <select id="statusFilter">
-                            <option value="all">All Drivers</option>
-                            <option value="Available">Available Only</option>
-                            <option value="Busy">Busy Only</option>
-                            <option value="Offline">Offline Only</option>
+                    <div class="form-group">
+                        <label for="requestTime">Request Time</label>
+                        <select id="requestTime">
+                            <option value="immediate">Immediate</option>
+                            <option value="scheduled">Scheduled (30 min)</option>
                         </select>
                     </div>
-                </div>
-                <div id="driversList" class="drivers-grid"></div>
-            </div>
 
-            <!-- Matching Results -->
-            <div id="matchingResults" class="card matching-results hidden">
-                <h2>Matching Results</h2>
-                <div id="matchedDriver" class="matched-driver-card"></div>
-                <div id="matchingStatus" class="matching-status"></div>
-                <div class="matching-actions">
-                    <button id="cancelMatchBtn" class="btn btn-outline">Cancel Request</button>
-                </div>
-            </div>
-
-            <!-- System Settings -->
-            <div class="card settings-section">
-                <h2>System Settings</h2>
-                <div class="settings-grid">
-                    <div class="setting-item">
-                        <label for="matchingRadius">Matching Radius (km)</label>
-                        <input type="range" id="matchingRadius" min="1" max="25" value="10">
-                        <span id="radiusValue">10 km</span>
+                    <div class="form-group">
+                        <label for="vehicleType">Vehicle Type</label>
+                        <select id="vehicleType">
+                            <option value="any">Any</option>
+                            <option value="Standard">Standard</option>
+                            <option value="Comfort">Comfort</option>
+                            <option value="XL">XL</option>
+                        </select>
                     </div>
-                    <div class="setting-item">
-                        <label for="driverTimeout">Driver Response Timeout (seconds)</label>
-                        <input type="range" id="driverTimeout" min="5" max="60" value="15">
-                        <span id="timeoutValue">15 seconds</span>
+
+                    <div id="tripEstimate" class="trip-estimate hidden">
+                        <div class="estimate-item">
+                            <span class="estimate-label">Distance:</span>
+                            <span id="estimatedDistance" class="estimate-value">-</span>
+                        </div>
+                        <div class="estimate-item">
+                            <span class="estimate-label">Duration:</span>
+                            <span id="estimatedDuration" class="estimate-value">-</span>
+                        </div>
+                        <div class="estimate-item">
+                            <span class="estimate-label">Estimated Price:</span>
+                            <span id="estimatedPrice" class="estimate-value">-</span>
+                        </div>
+                    </div>
+
+                    <button id="findDriverBtn" class="btn btn-primary">
+                        <span class="btn-text">Find Driver</span>
+                        <span class="btn-loader"></span>
+                    </button>
+                </div>
+
+                <!-- Available Drivers -->
+                <div class="card drivers-section">
+                    <h2>Available Drivers</h2>
+                    <div class="drivers-controls">
+                        <button id="refreshDriversBtn" class="btn btn-secondary">Refresh Locations</button>
+                        <div class="filter-controls">
+                            <label for="statusFilter">Filter by Status:</label>
+                            <select id="statusFilter">
+                                <option value="all">All Drivers</option>
+                                <option value="Available">Available Only</option>
+                                <option value="Busy">Busy Only</option>
+                                <option value="Offline">Offline Only</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="driversList" class="drivers-grid"></div>
+                </div>
+
+                <!-- Matching Results -->
+                <div id="matchingResults" class="card matching-results hidden">
+                    <h2>Matching Results</h2>
+                    <div id="matchedDriver" class="matched-driver-card"></div>
+                    <div id="matchingStatus" class="matching-status"></div>
+                    <div class="matching-actions">
+                        <button id="cancelMatchBtn" class="btn btn-outline">Cancel Request</button>
                     </div>
                 </div>
-            </div>
-        </main>
 
-        <!-- Logs Section -->
-        <div class="card logs-section">
-            <h2>System Logs</h2>
-            <div id="systemLogs" class="logs-container"></div>
-            <button id="clearLogsBtn" class="btn btn-outline">Clear Logs</button>
+                <!-- System Settings -->
+                <div class="card settings-section">
+                    <h2>System Settings</h2>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="matchingRadius">Matching Radius (km)</label>
+                            <input type="range" id="matchingRadius" min="1" max="25" value="10">
+                            <span id="radiusValue">10 km</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="driverTimeout">Driver Response Timeout (seconds)</label>
+                            <input type="range" id="driverTimeout" min="5" max="60" value="15">
+                            <span id="timeoutValue">15 seconds</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Logs Section -->
+            <div class="card logs-section">
+                <h2>System Logs</h2>
+                <div id="systemLogs" class="logs-container"></div>
+                <button id="clearLogsBtn" class="btn btn-outline">Clear Logs</button>
+            </div>
+        </div>
+
+        <!-- Driver View -->
+        <div id="driverView" class="view-container hidden">
+            <div class="driver-interface">
+                <!-- Driver Selection -->
+                <div class="card driver-selection">
+                    <h2>Select Your Driver Profile</h2>
+                    <div class="driver-selector">
+                        <select id="driverSelect">
+                            <option value="">Choose your profile...</option>
+                        </select>
+                        <button id="goOnlineBtn" class="btn btn-success" disabled>Go Online</button>
+                        <button id="goOfflineBtn" class="btn btn-danger hidden">Go Offline</button>
+                    </div>
+                </div>
+
+                <!-- Driver Status -->
+                <div id="driverStatusCard" class="card driver-status hidden">
+                    <h2>Driver Status</h2>
+                    <div class="status-info">
+                        <div class="status-item">
+                            <span class="status-label">Name:</span>
+                            <span id="currentDriverName" class="status-value">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Status:</span>
+                            <span id="currentDriverStatus" class="status-value status-badge">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Vehicle:</span>
+                            <span id="currentDriverVehicle" class="status-value">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Rating:</span>
+                            <span id="currentDriverRating" class="status-value">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Location:</span>
+                            <span id="currentDriverLocation" class="status-value">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ride Notifications -->
+                <div id="rideNotification" class="card ride-notification hidden">
+                    <h2>🚗 New Ride Request</h2>
+                    <div class="notification-content">
+                        <div class="passenger-info">
+                            <h3 id="notificationPassengerName">-</h3>
+                        </div>
+                        
+                        <div class="trip-details">
+                            <div class="detail-row">
+                                <span class="detail-icon">📍</span>
+                                <div class="detail-content">
+                                    <div class="detail-label">Pickup</div>
+                                    <div id="notificationPickup" class="detail-value">-</div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <span class="detail-icon">🎯</span>
+                                <div class="detail-content">
+                                    <div class="detail-label">Drop-off</div>
+                                    <div id="notificationDropoff" class="detail-value">-</div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <span class="detail-icon">📏</span>
+                                <div class="detail-content">
+                                    <div class="detail-label">Distance & Time</div>
+                                    <div id="notificationDistance" class="detail-value">-</div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <span class="detail-icon">💰</span>
+                                <div class="detail-content">
+                                    <div class="detail-label">Trip Price</div>
+                                    <div id="notificationPrice" class="detail-value">-</div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <span class="detail-icon">⏰</span>
+                                <div class="detail-content">
+                                    <div class="detail-label">Request Type</div>
+                                    <div id="notificationTiming" class="detail-value">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="notification-timer">
+                            <div class="timer-text">Respond within: <span id="responseTimer">15</span>s</div>
+                            <div class="timer-bar">
+                                <div id="timerProgress" class="timer-progress"></div>
+                            </div>
+                        </div>
+
+                        <div class="notification-actions">
+                            <button id="acceptRideBtn" class="btn btn-success">✅ Accept</button>
+                            <button id="rejectRideBtn" class="btn btn-danger">❌ Reject</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Driver Activity Log -->
+                <div class="card driver-activity">
+                    <h2>Activity Log</h2>
+                    <div id="driverLogs" class="logs-container"></div>
+                    <button id="clearDriverLogsBtn" class="btn btn-outline">Clear Logs</button>
+                </div>
+            </div>
         </div>
     </div>
 
